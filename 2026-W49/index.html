@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 거버넌스 RACI 매트릭스 — 추적 가능한 책임 할당 시스템</title>
+<meta property="og:title" content="AI 거버넌스 RACI 매트릭스">
+<meta property="og:description" content="예측·생성·에이전트 AI 시스템의 전 생명주기를 위한 기계가독형 RACI 거버넌스 프레임워크">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Noto+Serif+KR:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body { font-family: 'Source Serif 4', 'Noto Serif KR', Charter, Georgia, serif; background: #fafaf9; color: #292524; }
+  h1,h2,h3,h4,h5,h6,button,label,nav,.sans,.tag,th,select,input { font-family: 'Pretendard', 'Inter', system-ui, -apple-system, sans-serif; }
+  .raci-R { background: #7c3aed; color: white; }
+  .raci-A { background: #db2777; color: white; }
+  .raci-C { background: #0891b2; color: white; }
+  .raci-I { background: #65a30d; color: white; }
+  .raci-empty { background: #e7e5e4; color: #a8a29e; }
+  table { border-collapse: collapse; }
+  tr:hover td { background: #f5f3f2; }
+  .fade-in { animation: fadeIn 0.4s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .rule-pass { border-left: 3px solid #16a34a; background: #f0fdf4; }
+  .rule-fail { border-left: 3px solid #dc2626; background: #fef2f2; }
+  .pill { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 999px; font-weight: 600; }
+</style>
+</head>
+<body class="min-h-screen">
+
+<!-- Hero -->
+<section class="max-w-3xl mx-auto px-5 pt-16 pb-10">
+  <div class="mb-4 flex flex-wrap gap-2 items-center">
+    <span class="tag pill bg-violet-100 text-violet-700">AI 거버넌스</span>
+    <span class="tag pill bg-stone-100 text-stone-600">arXiv 2612.05774</span>
+    <span class="tag pill bg-pink-100 text-pink-600">주간 최고점</span>
+  </div>
+  <h1 class="text-3xl md:text-4xl font-bold leading-tight text-stone-900 mb-3">추적 가능한 기계검증 RACI 매트릭스<br><span class="text-2xl font-semibold text-stone-500">예측·생성·에이전트 AI 생명주기 거버넌스</span></h1>
+  <p class="text-stone-500 sans text-sm mb-4">Hernan Huwyler &nbsp;·&nbsp; <a href="https://arxiv.org/abs/2612.05774v1" target="_blank" class="text-violet-600 hover:underline">arxiv.org/abs/2612.05774</a></p>
+  <p class="text-lg text-stone-700 leading-relaxed border-l-4 border-violet-300 pl-4">AI 에이전트가 행동하기 전에, 그것을 멈출 수 있는 <strong>단 한 명의 책임자</strong>를 명확히 지정하라 — 위원회나 공유 받은함은 책임이 아니다.</p>
+</section>
+
+<!-- Key Insight -->
+<section class="max-w-3xl mx-auto px-5 pb-10">
+  <h2 class="text-xl font-bold text-stone-800 mb-4">핵심 인사이트</h2>
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="border border-stone-200 rounded-lg p-4 bg-white">
+      <div class="text-2xl font-bold text-violet-600 sans mb-1">27 + 158</div>
+      <div class="text-sm font-semibold text-stone-700 sans mb-1">거버넌스 활동</div>
+      <p class="text-sm text-stone-600">회사 차원 27개 + 프로젝트별 158개 활동, 10개 생명주기 단계 전반에 걸쳐 체계화</p>
+    </div>
+    <div class="border border-stone-200 rounded-lg p-4 bg-white">
+      <div class="text-2xl font-bold text-pink-500 sans mb-1">18개 역할</div>
+      <div class="text-sm font-semibold text-stone-700 sans mb-1">단일 책임 원칙</div>
+      <p class="text-sm text-stone-600">각 활동에 R(실행)과 A(책임)을 반드시 다른 역할에 배정 — 감사 독립성 확보</p>
+    </div>
+    <div class="border border-stone-200 rounded-lg p-4 bg-white">
+      <div class="text-2xl font-bold text-cyan-600 sans mb-1">5개 규칙</div>
+      <div class="text-sm font-semibold text-stone-700 sans mb-1">구조적 검증</div>
+      <p class="text-sm text-stone-600">할당 완전성 및 감사-납품 분리를 자동으로 검증하는 기계가독형 체크</p>
+    </div>
+  </div>
+</section>
+
+<!-- Interactive Demo -->
+<section class="max-w-4xl mx-auto px-5 pb-14">
+  <h2 class="text-xl font-bold text-stone-800 mb-2">인터랙티브 RACI 매트릭스 탐색기</h2>
+  <p class="text-stone-600 text-base mb-5">생명주기 단계, AI 시스템 유형, 역할을 선택해 책임 할당을 탐색하고 구조적 규칙 검증을 확인하세요.</p>
+
+  <!-- Filters -->
+  <div class="flex flex-wrap gap-3 mb-5">
+    <div>
+      <label class="block text-xs font-semibold text-stone-500 mb-1">생명주기 단계</label>
+      <select id="filterStage" class="border border-stone-200 rounded px-3 py-1.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-violet-300">
+        <option value="">전체</option>
+      </select>
+    </div>
+    <div>
+      <label class="block text-xs font-semibold text-stone-500 mb-1">AI 시스템 유형</label>
+      <select id="filterType" class="border border-stone-200 rounded px-3 py-1.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-violet-300">
+        <option value="">전체</option>
+        <option value="predictive">예측형 (Predictive)</option>
+        <option value="generative">생성형 (Generative)</option>
+        <option value="agentic">에이전트형 (Agentic)</option>
+      </select>
+    </div>
+    <div>
+      <label class="block text-xs font-semibold text-stone-500 mb-1">역할 필터</label>
+      <select id="filterRole" class="border border-stone-200 rounded px-3 py-1.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-violet-300">
+        <option value="">전체 역할</option>
+      </select>
+    </div>
+    <div class="flex items-end">
+      <button onclick="resetFilters()" class="px-3 py-1.5 text-sm border border-stone-200 rounded bg-white hover:bg-stone-50 text-stone-600">초기화</button>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="overflow-x-auto rounded-lg border border-stone-200 bg-white mb-6">
+    <table class="w-full text-sm" id="raciTable">
+      <thead class="bg-stone-50 border-b border-stone-200">
+        <tr>
+          <th class="text-left px-3 py-2.5 text-xs font-semibold text-stone-500 w-32">단계</th>
+          <th class="text-left px-3 py-2.5 text-xs font-semibold text-stone-500">활동</th>
+          <th class="text-center px-2 py-2.5 text-xs font-semibold text-stone-500 w-20">R</th>
+          <th class="text-center px-2 py-2.5 text-xs font-semibold text-stone-500 w-20">A</th>
+          <th class="text-center px-2 py-2.5 text-xs font-semibold text-stone-500 w-20">C</th>
+          <th class="text-center px-2 py-2.5 text-xs font-semibold text-stone-500 w-20">I</th>
+          <th class="text-center px-2 py-2.5 text-xs font-semibold text-stone-500 w-24">적용</th>
+        </tr>
+      </thead>
+      <tbody id="raciBody"></tbody>
+    </table>
+    <div id="emptyMsg" class="hidden text-center py-8 text-stone-400 text-sm">조건에 맞는 활동이 없습니다.</div>
+  </div>
+
+  <!-- Rule Validator -->
+  <div class="bg-white border border-stone-200 rounded-lg p-5">
+    <h3 class="font-bold text-stone-800 sans text-base mb-1">구조적 규칙 검증기</h3>
+    <p class="text-stone-500 text-sm mb-4">현재 필터된 활동을 대상으로 5개 구조 규칙을 실시간 점검합니다.</p>
+    <div id="ruleResults" class="space-y-2"></div>
+  </div>
+</section>
+
+<!-- Lifecycle Diagram -->
+<section class="max-w-3xl mx-auto px-5 pb-14">
+  <h2 class="text-xl font-bold text-stone-800 mb-4">AI 생명주기 단계 개요</h2>
+  <div class="overflow-x-auto pb-2">
+    <svg id="lifecycleSvg" viewBox="0 0 760 90" class="w-full" aria-label="AI 생명주기 10단계 다이어그램"></svg>
+  </div>
+  <p class="text-xs text-stone-400 sans mt-2 text-center">단계를 클릭하면 해당 단계만 필터됩니다</p>
+</section>
+
+<!-- Business Analysis -->
+<section class="max-w-3xl mx-auto px-5 pb-14">
+  <h2 class="text-xl font-bold text-stone-800 mb-4">비즈니스 분석</h2>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div class="border border-stone-200 rounded-lg p-5 bg-white">
+      <div class="sans text-xs font-semibold text-violet-600 mb-2 uppercase tracking-wide">Wedge Pitch</div>
+      <p class="text-stone-700 text-sm leading-relaxed">AI 시스템을 도입한 중대형 기업의 거버넌스 공백(책임자 불명확, 감사 불가)을 <strong>머신체크 가능한 RACI 자동화 플랫폼</strong>으로 해소한다. TAM <span class="font-semibold text-violet-600">$4.2B</span></p>
+    </div>
+    <div class="border border-stone-200 rounded-lg p-5 bg-white">
+      <div class="sans text-xs font-semibold text-pink-500 mb-2 uppercase tracking-wide">타겟 고객</div>
+      <p class="text-stone-700 text-sm leading-relaxed">AI 시스템 10개 이상 운영 중인 <strong>금융·헬스케어·제조 대기업</strong>의 Chief AI Officer — 규제 감사 대응과 내부 책임 추적에 월 수백만 원을 지출할 의향</p>
+    </div>
+    <div class="border border-stone-200 rounded-lg p-5 bg-white">
+      <div class="sans text-xs font-semibold text-cyan-600 mb-2 uppercase tracking-wide">경쟁 환경</div>
+      <ul class="text-sm text-stone-600 space-y-1">
+        <li>• ServiceNow AI Governance</li>
+        <li>• IBM OpenPages</li>
+        <li>• OneTrust AI Governance</li>
+      </ul>
+      <p class="text-xs text-stone-400 mt-2">차별점: 오픈 아카이브 기반 · ISO 42001 크로스워크 내장</p>
+    </div>
+    <div class="border border-stone-200 rounded-lg p-5 bg-white">
+      <div class="sans text-xs font-semibold text-amber-600 mb-2 uppercase tracking-wide">유니콘 시나리오</div>
+      <p class="text-stone-700 text-sm leading-relaxed">EU AI Act·금융위 AI 가이드라인 의무화 파도 → Fortune 2000 SaaS 확장 → <strong>5년 내 ARR $200M</strong> → GRC 플랫폼 M&A 타깃 $1B+ 엑싯</p>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="border-t border-stone-200 bg-white">
+  <div class="max-w-3xl mx-auto px-5 py-6 flex flex-col md:flex-row justify-between items-center gap-3 text-sm text-stone-400">
+    <span class="sans">Built with <a href="https://flux.ai.kr" target="_blank" class="text-violet-600 hover:underline font-medium">Flux Agent</a></span>
+    <a href="https://arxiv.org/abs/2612.05774v1" target="_blank" class="text-violet-600 hover:underline sans">논문 원문 →</a>
+  </div>
+</footer>
+
+<script>
+const STAGES = [
+  "비즈니스 케이스","데이터 수집","모델 개발","리스크 평가",
+  "규제 검토","배포 준비","운영","모니터링","인시던트 대응","폐기"
+];
+const STAGE_SHORT = ["비즈니스","데이터","모델개발","리스크","규제검토","배포","운영","모니터링","인시던트","폐기"];
+const ROLES = [
+  "CAIO","CRO","CDO","AI PM","데이터 엔지니어","ML 엔지니어",
+  "법무","컴플라이언스","감사","보안팀","제품 오너","운영팀","MLOps","윤리위원회","비즈니스 오너","IT 인프라","HR","외부감사"
+];
+
+const DATA = [
+  // 비즈니스 케이스
+  {stage:"비즈니스 케이스",activity:"AI 도입 타당성 분석 및 비즈니스 케이스 승인",R:"AI PM",A:"CAIO",C:"법무",I:"비즈니스 오너",types:["predictive","generative","agentic"]},
+  {stage:"비즈니스 케이스",activity:"초기 리스크 프로파일 수립",R:"CRO",A:"CAIO",C:"컴플라이언스",I:"제품 오너",types:["predictive","generative","agentic"]},
+  {stage:"비즈니스 케이스",activity:"예산 및 자원 할당 결정",R:"비즈니스 오너",A:"CAIO",C:"AI PM",I:"MLOps",types:["predictive","generative","agentic"]},
+  // 데이터 수집
+  {stage:"데이터 수집",activity:"학습 데이터 소스 식별 및 수집 승인",R:"데이터 엔지니어",A:"CDO",C:"법무",I:"ML 엔지니어",types:["predictive","generative"]},
+  {stage:"데이터 수집",activity:"데이터 품질 및 편향 검토",R:"데이터 엔지니어",A:"CDO",C:"윤리위원회",I:"CRO",types:["predictive","generative","agentic"]},
+  {stage:"데이터 수집",activity:"개인정보 처리 적합성 검토",R:"컴플라이언스",A:"법무",C:"CDO",I:"보안팀",types:["predictive","generative","agentic"]},
+  // 모델 개발
+  {stage:"모델 개발",activity:"모델 아키텍처 설계 및 선정",R:"ML 엔지니어",A:"AI PM",C:"데이터 엔지니어",I:"CAIO",types:["predictive","generative"]},
+  {stage:"모델 개발",activity:"에이전트 행동 범위 및 중단 조건 정의",R:"ML 엔지니어",A:"AI PM",C:"보안팀",I:"CRO",types:["agentic"]},
+  {stage:"모델 개발",activity:"프롬프트·출력 안전성 기준 수립",R:"ML 엔지니어",A:"AI PM",C:"윤리위원회",I:"법무",types:["generative","agentic"]},
+  // 리스크 평가
+  {stage:"리스크 평가",activity:"AI 리스크 평가 수행",R:"CRO",A:"CAIO",C:"감사",I:"운영팀",types:["predictive","generative","agentic"]},
+  {stage:"리스크 평가",activity:"고위험 시나리오 식별 및 완화 계획",R:"CRO",A:"CAIO",C:"법무",I:"MLOps",types:["predictive","generative","agentic"]},
+  {stage:"리스크 평가",activity:"에이전트 롤백·중단 절차 설계",R:"MLOps",A:"CRO",C:"보안팀",I:"운영팀",types:["agentic"]},
+  // 규제 검토
+  {stage:"규제 검토",activity:"EU AI Act / 국내 규제 적합성 분석",R:"컴플라이언스",A:"법무",C:"CAIO",I:"비즈니스 오너",types:["predictive","generative","agentic"]},
+  {stage:"규제 검토",activity:"ISO/IEC 42001 Annex A 통제 매핑",R:"컴플라이언스",A:"법무",C:"감사",I:"CDO",types:["predictive","generative","agentic"]},
+  // 배포 준비
+  {stage:"배포 준비",activity:"운영 환경 인프라 준비",R:"IT 인프라",A:"MLOps",C:"보안팀",I:"운영팀",types:["predictive","generative","agentic"]},
+  {stage:"배포 준비",activity:"배포 승인 게이트 통과",R:"AI PM",A:"CAIO",C:"CRO",I:"외부감사",types:["predictive","generative","agentic"]},
+  // 운영
+  {stage:"운영",activity:"서비스 가용성 및 SLA 관리",R:"운영팀",A:"제품 오너",C:"IT 인프라",I:"비즈니스 오너",types:["predictive","generative","agentic"]},
+  {stage:"운영",activity:"에이전트 도구 권한 관리 및 접근 제어",R:"보안팀",A:"MLOps",C:"컴플라이언스",I:"CAIO",types:["agentic"]},
+  // 모니터링
+  {stage:"모니터링",activity:"모델 성능 드리프트 모니터링",R:"MLOps",A:"CDO",C:"ML 엔지니어",I:"AI PM",types:["predictive","generative"]},
+  {stage:"모니터링",activity:"에이전트 행동 로그 감사",R:"감사",A:"CRO",C:"보안팀",I:"법무",types:["agentic"]},
+  {stage:"모니터링",activity:"편향·공정성 지속 모니터링",R:"윤리위원회",A:"CDO",C:"데이터 엔지니어",I:"컴플라이언스",types:["predictive","generative","agentic"]},
+  // 인시던트 대응
+  {stage:"인시던트 대응",activity:"AI 인시던트 탐지 및 에스컬레이션",R:"운영팀",A:"CRO",C:"보안팀",I:"CAIO",types:["predictive","generative","agentic"]},
+  {stage:"인시던트 대응",activity:"에이전트 긴급 중단(Kill Switch) 실행",R:"MLOps",A:"CAIO",C:"법무",I:"외부감사",types:["agentic"]},
+  {stage:"인시던트 대응",activity:"인시던트 사후 분석 보고",R:"감사",A:"CRO",C:"운영팀",I:"HR",types:["predictive","generative","agentic"]},
+  // 폐기
+  {stage:"폐기",activity:"AI 시스템 폐기 계획 및 승인",R:"AI PM",A:"CAIO",C:"법무",I:"비즈니스 오너",types:["predictive","generative","agentic"]},
+  {stage:"폐기",activity:"데이터 삭제 및 보존 정책 이행",R:"데이터 엔지니어",A:"CDO",C:"컴플라이언스",I:"감사",types:["predictive","generative","agentic"]},
+  {stage:"폐기",activity:"최종 감사 및 문서화 완료",R:"감사",A:"외부감사",C:"법무",I:"CAIO",types:["predictive","generative","agentic"]},
+];
+
+function typeLabel(t) {
+  return {predictive:"예측",generative:"생성",agentic:"에이전트"}[t]||t;
+}
+function typeBadgeClass(t) {
+  return {predictive:"bg-blue-100 text-blue-700",generative:"bg-purple-100 text-purple-700",agentic:"bg-orange-100 text-orange-700"}[t]||"";
+}
+function raciCell(val, cls) {
+  return `<span class="pill ${cls} text-xs">${val}</span>`;
+}
+
+function getFiltered() {
+  const st = document.getElementById('filterStage').value;
+  const tp = document.getElementById('filterType').value;
+  const rl = document.getElementById('filterRole').value;
+  return DATA.filter(d => {
+    if (st && d.stage !== st) return false;
+    if (tp && !d.types.includes(tp)) return false;
+    if (rl && d.R !== rl && d.A !== rl && d.C !== rl && d.I !== rl) return false;
+    return true;
+  });
+}
+
+function renderTable() {
+  const rows = getFiltered();
+  const body = document.getElementById('raciBody');
+  const empty = document.getElementById('emptyMsg');
+  if (!rows.length) { body.innerHTML=''; empty.classList.remove('hidden'); renderRules([]); return; }
+  empty.classList.add('hidden');
+  body.innerHTML = rows.map(d => `
+    <tr class="border-b border-stone-100 fade-in">
+      <td class="px-3 py-2.5 text-xs font-medium text-stone-500 sans whitespace-nowrap">${d.stage}</td>
+      <td class="px-3 py-2.5 text-sm text-stone-800">${d.activity}</td>
+      <td class="px-2 py-2.5 text-center">${raciCell(d.R,'raci-R')}</td>
+      <td class="px-2 py-2.5 text-center">${raciCell(d.A,'raci-A')}</td>
+      <td class="px-2 py-2.5 text-center">${raciCell(d.C,'raci-C')}</td>
+      <td class="px-2 py-2.5 text-center">${raciCell(d.I,'raci-I')}</td>
+      <td class="px-2 py-2.5 text-center">${d.types.map(t=>`<span class="pill ${typeBadgeClass(t)} text-xs mr-0.5">${typeLabel(t)}</span>`).join('')}</td>
+    </tr>`).join('');
+  renderRules(rows);
+}
+
+function renderRules(rows) {
+  const rules = [
+    {
+      name:"R과 A는 모든 활동에 반드시 존재",
+      check: rows.every(d => d.R && d.A),
+      detail: rows.filter(d => !d.R || !d.A).length === 0 ? "모든 활동에 R과 A가 할당됨" : `${rows.filter(d=>!d.R||!d.A).length}개 활동에 R 또는 A 누락`
+    },
+    {
+      name:"R과 A는 반드시 다른 역할이어야 함 (감사 독립성)",
+      check: rows.every(d => d.R !== d.A),
+      detail: rows.every(d=>d.R!==d.A) ? "모든 활동에서 R≠A 확인됨" : `${rows.filter(d=>d.R===d.A).length}개 활동에서 R=A 위반`
+    },
+    {
+      name:"각 활동에 최소 한 명의 C 또는 I 존재",
+      check: rows.every(d => d.C || d.I),
+      detail: rows.every(d=>d.C||d.I) ? "모든 활동에 C 또는 I 존재" : `${rows.filter(d=>!d.C&&!d.I).length}개 활동에 C/I 누락`
+    },
+    {
+      name:"감사(Audit) 역할은 A를 겸하지 않음",
+      check: rows.every(d => d.A !== "감사" && d.A !== "외부감사"),
+      detail: rows.every(d=>d.A!=="감사"&&d.A!=="외부감사") ? "감사 역할의 A 겸직 없음" : `${rows.filter(d=>d.A==="감사"||d.A==="외부감사").length}개 활동에서 감사 A 겸직 감지`
+    },
+    {
+      name:"에이전트형 활동에 중단/롤백 담당자 존재",
+      check: (() => {
+        const ag = rows.filter(d=>d.types.includes("agentic"));
+        return ag.length===0 || ag.some(d=>d.R==="MLOps"||d.A==="MLOps"||d.A==="CRO");
+      })(),
+      detail: (() => {
+        const ag = rows.filter(d=>d.types.includes("agentic"));
+        if(ag.length===0) return "에이전트형 활동 없음 (해당 없음)";
+        return ag.some(d=>d.R==="MLOps"||d.A==="MLOps"||d.A==="CRO") ? "에이전트 중단 담당 역할 확인됨" : "에이전트 중단 담당자 미확인";
+      })()
+    }
+  ];
+  document.getElementById('ruleResults').innerHTML = rules.map(r => `
+    <div class="p-3 rounded ${r.check?'rule-pass':'rule-fail'} flex items-start gap-3">
+      <span class="text-lg mt-0.5">${r.check?'✓':'✗'}</span>
+      <div>
+        <div class="font-semibold text-sm sans text-stone-800">${r.name}</div>
+        <div class="text-xs text-stone-500 mt-0.5">${r.detail}</div>
+      </div>
+    </div>`).join('');
+}
+
+function resetFilters() {
+  document.getElementById('filterStage').value='';
+  document.getElementById('filterType').value='';
+  document.getElementById('filterRole').value='';
+  renderTable();
+}
+
+// Populate selects
+(function(){
+  const ss = document.getElementById('filterStage');
+  STAGES.forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent=s;ss.appendChild(o);});
+  const sr = document.getElementById('filterRole');
+  ROLES.forEach(r=>{const o=document.createElement('option');o.value=r;o.textContent=r;sr.appendChild(o);});
+})();
+
+['filterStage','filterType','filterRole'].forEach(id => {
+  document.getElementById(id).addEventListener('change', renderTable);
+});
+renderTable();
+
+// Lifecycle SVG
+(function(){
+  const svg = document.getElementById('lifecycleSvg');
+  const colors = ["#7c3aed","#8b5cf6","#a78bfa","#6366f1","#3b82f6","#0891b2","#059669","#65a30d","#d97706","#dc2626"];
+  const w = 760, n = STAGES.length, bw = 68, bh = 46, gap = 8, startX = 6;
+  STAGE_SHORT.forEach((s,i) => {
+    const x = startX + i*(bw+gap);
+    const g = document.createElementNS("http://www.w3.org/2000/svg","g");
+    g.setAttribute("cursor","pointer");
+    g.setAttribute("aria-label",STAGES[i]);
+    const rect = document.createElementNS("http://www.w3.org/2000/svg","rect");
+    rect.setAttribute("x",x); rect.setAttribute("y",20);
+    rect.setAttribute("width",bw); rect.setAttribute("height",bh);
+    rect.setAttribute("rx","6"); rect.setAttribute("fill",colors[i]);
+    rect.setAttribute("opacity","0.85");
+    const text = document.createElementNS("http://www.w3.org/2000/svg","text");
+    text.setAttribute("x",x+bw/2); text.setAttribute("y",47);
+    text.setAttribute("text-anchor","middle"); text.setAttribute("fill","white");
+    text.setAttribute("font-size","10"); text.setAttribute("font-family","Pretendard,Inter,sans-serif");
+    text.setAttribute("font-weight","600"); text.textContent=s;
+    if(i<n-1){
+      const arr = document.createElementNS("http://www.w3.org/2000/svg","polygon");
+      const ax = x+bw+1, ay = 43;
+      arr.setAttribute("points",`${ax},${ay} ${ax+6},${ay+5} ${ax},${ay+10}`);
+      arr.setAttribute("fill","#d6d3d1");
+      svg.appendChild(arr);
+    }
+    g.appendChild(rect); g.appendChild(text);
+    g.addEventListener('click',()=>{
+      document.getElementById('filterStage').value=STAGES[i];
+      renderTable();
+      document.getElementById('raciTable').scrollIntoView({behavior:'smooth',block:'nearest'});
+    });
+    svg.appendChild(g);
+  });
+})();
+</script>
+</body>
+</html>
