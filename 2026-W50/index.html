@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PandaProbe — 실패에서 배우는 AI 에이전트</title>
+  <meta property="og:title" content="PandaProbe — 실패에서 배우는 AI 에이전트">
+  <meta property="og:description" content="AI 에이전트가 실패를 추적·반성·검증하여 스스로 운영 규칙을 개선하는 프레임워크">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Noto+Serif+KR:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Source Serif 4', 'Noto Serif KR', Charter, Georgia, serif; background: #fafaf9; color: #292524; }
+    h1,h2,h3,h4,h5,h6,button,label,nav,.sans,.tag { font-family: 'Pretendard', 'Inter', system-ui, -apple-system, sans-serif; }
+    .fade-in { animation: fadeIn 0.6s ease both; }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+    .rule-card { transition: all 0.3s ease; }
+    .rule-accepted { border-color: #16a34a !important; background: #f0fdf4; }
+    .rule-rejected { border-color: #dc2626 !important; background: #fef2f2; }
+    .rule-pending { border-color: #d97706 !important; background: #fffbeb; }
+    .step-active { border-color: #7c3aed !important; }
+    .log-line { font-family: 'JetBrains Mono', 'Fira Code', monospace; font-size: 0.78rem; }
+  </style>
+</head>
+<body class="min-h-screen">
+
+<!-- Hero -->
+<header class="border-b border-stone-200 bg-white">
+  <div class="max-w-3xl mx-auto px-5 py-14">
+    <div class="flex flex-wrap gap-2 mb-4">
+      <span class="tag text-xs font-semibold px-2 py-0.5 rounded-full border border-violet-300 text-violet-700 bg-violet-50">AI Agents</span>
+      <span class="tag text-xs font-semibold px-2 py-0.5 rounded-full border border-pink-300 text-pink-700 bg-pink-50">Self-Reflection</span>
+      <span class="tag text-xs font-semibold px-2 py-0.5 rounded-full border border-stone-300 text-stone-600 bg-stone-50">arXiv 2612.05227</span>
+    </div>
+    <h1 class="text-3xl sm:text-4xl font-bold text-stone-900 leading-tight mb-3">PandaProbe</h1>
+    <p class="text-xl text-stone-500 font-normal mb-4 leading-relaxed">Agents That Learn from Mistakes by Revising Their Own Rules</p>
+    <p class="text-stone-500 sans text-sm mb-5">Sina Tayebati &nbsp;·&nbsp; <a href="https://arxiv.org/abs/2612.05227v1" class="text-violet-600 hover:underline" target="_blank" rel="noopener">arxiv.org/abs/2612.05227</a></p>
+    <p class="text-base text-stone-700 leading-relaxed max-w-2xl">AI 에이전트가 실패 사례를 스스로 분석하여 운영 규칙을 제안·검증·적용하는 순환 학습 프레임워크로, <strong>모델 재학습 없이</strong> 고위험 도메인의 에이전트 신뢰성을 개선한다.</p>
+  </div>
+</header>
+
+<!-- Key Insight -->
+<section class="max-w-3xl mx-auto px-5 py-10">
+  <h2 class="text-xl font-bold text-stone-800 mb-5">핵심 인사이트</h2>
+  <div class="grid sm:grid-cols-3 gap-4">
+    <div class="border border-stone-200 rounded-lg p-5 bg-white">
+      <div class="text-2xl mb-2">🔍</div>
+      <h3 class="font-semibold text-stone-800 mb-1 text-sm">추적 (Trace)</h3>
+      <p class="text-stone-600 text-sm leading-relaxed">모든 에이전트 실행 단계와 도구 호출을 세밀하게 기록하여 실패 원인을 소급 추적한다.</p>
+    </div>
+    <div class="border border-stone-200 rounded-lg p-5 bg-white">
+      <div class="text-2xl mb-2">🪞</div>
+      <h3 class="font-semibold text-stone-800 mb-1 text-sm">반성 (Reflect)</h3>
+      <p class="text-stone-600 text-sm leading-relaxed">에이전트가 실패 증거를 검토하고 운영 규칙 수정안을 제안하되, 자체 승인은 불가능하다.</p>
+    </div>
+    <div class="border border-stone-200 rounded-lg p-5 bg-white">
+      <div class="text-2xl mb-2">✅</div>
+      <h3 class="font-semibold text-stone-800 mb-1 text-sm">검증 (Validate)</h3>
+      <p class="text-stone-600 text-sm leading-relaxed">외부 검증 비교 후 채택된 규칙만 이후 실행에 적용되어 품질이 보장된다.</p>
+    </div>
+  </div>
+  <div class="mt-5 border border-violet-200 rounded-lg p-5 bg-violet-50">
+    <p class="text-stone-700 leading-relaxed text-sm"><span class="font-semibold text-violet-700">핵심 결과:</span> 16개 비교 쌍 모두에서 PandaProbe 에이전트가 기준 에이전트보다 높은 점수를 기록. Kimi K2.5의 τ²-bench retail pass⁴가 <strong>7.9% → 21.1%</strong>, GPT-OSS 20B의 Terminal-Bench 평균 점수는 <strong>33.4% 상승</strong>.</p>
+  </div>
+</section>
+
+<!-- Interactive Demo -->
+<section class="bg-white border-t border-b border-stone-200 py-12">
+  <div class="max-w-3xl mx-auto px-5">
+    <h2 class="text-xl font-bold text-stone-800 mb-2">인터랙티브 데모</h2>
+    <p class="text-stone-600 text-sm mb-8">에이전트 실패 → 반성 → 규칙 제안 → 검증 순환을 단계별로 시뮬레이션해 보세요.</p>
+
+    <!-- Scenario Selector -->
+    <div class="mb-6">
+      <label class="block text-sm font-semibold text-stone-700 mb-2">시나리오 선택</label>
+      <div class="flex flex-wrap gap-2">
+        <button onclick="setScenario(0)" id="btn-s0" class="sans text-xs px-3 py-1.5 rounded-full border border-violet-500 bg-violet-600 text-white font-medium">의료 진단 AI</button>
+        <button onclick="setScenario(1)" id="btn-s1" class="sans text-xs px-3 py-1.5 rounded-full border border-stone-300 text-stone-600 font-medium hover:border-violet-400">금융 거래 AI</button>
+        <button onclick="setScenario(2)" id="btn-s2" class="sans text-xs px-3 py-1.5 rounded-full border border-stone-300 text-stone-600 font-medium hover:border-violet-400">고객 서비스 챗봇</button>
+      </div>
+    </div>
+
+    <!-- Pipeline Steps -->
+    <div class="grid grid-cols-4 gap-1 mb-6 text-center">
+      <div id="step1" class="border border-stone-200 rounded-lg p-3 bg-stone-50 rule-card cursor-default">
+        <div class="text-lg mb-1">📋</div>
+        <div class="sans text-xs font-semibold text-stone-700">1. 실행 추적</div>
+      </div>
+      <div id="step2" class="border border-stone-200 rounded-lg p-3 bg-stone-50 rule-card">
+        <div class="text-lg mb-1">⚠️</div>
+        <div class="sans text-xs font-semibold text-stone-500">2. 실패 감지</div>
+      </div>
+      <div id="step3" class="border border-stone-200 rounded-lg p-3 bg-stone-50 rule-card">
+        <div class="text-lg mb-1">🪞</div>
+        <div class="sans text-xs font-semibold text-stone-500">3. 규칙 제안</div>
+      </div>
+      <div id="step4" class="border border-stone-200 rounded-lg p-3 bg-stone-50 rule-card">
+        <div class="text-lg mb-1">🛡️</div>
+        <div class="sans text-xs font-semibold text-stone-500">4. 외부 검증</div>
+      </div>
+    </div>
+
+    <!-- Log Output -->
+    <div id="log-box" class="border border-stone-200 rounded-lg bg-stone-950 p-4 mb-5 min-h-36 overflow-y-auto max-h-52">
+      <p class="log-line text-stone-500">시뮬레이션을 시작하려면 아래 버튼을 누르세요...</p>
+    </div>
+
+    <!-- Rule Proposal -->
+    <div id="rule-box" class="hidden border rounded-lg p-5 mb-5 rule-card">
+      <div class="flex items-start justify-between mb-3">
+        <div>
+          <span id="rule-status-badge" class="sans text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 border border-amber-300">검토 대기</span>
+          <h4 class="font-semibold text-stone-800 mt-2 text-sm" id="rule-title">규칙 제안</h4>
+        </div>
+        <span class="sans text-xs text-stone-400">rev-001</span>
+      </div>
+      <p id="rule-content" class="text-stone-700 text-sm leading-relaxed mb-4"></p>
+      <div class="flex gap-3">
+        <button onclick="validateRule(true)" id="btn-accept" class="sans text-xs font-semibold px-4 py-2 rounded border border-green-500 text-green-700 bg-green-50 hover:bg-green-100">✓ 검증 통과 (채택)</button>
+        <button onclick="validateRule(false)" id="btn-reject" class="sans text-xs font-semibold px-4 py-2 rounded border border-red-400 text-red-600 bg-red-50 hover:bg-red-100">✗ 검증 실패 (기각)</button>
+      </div>
+    </div>
+
+    <!-- Result -->
+    <div id="result-box" class="hidden border rounded-lg p-5 mb-5">
+      <h4 class="font-semibold text-stone-800 mb-3 text-sm">결과 비교</h4>
+      <div class="grid grid-cols-2 gap-4">
+        <div class="text-center p-3 bg-stone-50 rounded border border-stone-200">
+          <div class="sans text-xs text-stone-500 mb-1">기준 에이전트</div>
+          <div id="score-base" class="text-2xl font-bold text-stone-700">—</div>
+          <div class="sans text-xs text-stone-400 mt-1">pass⁴ 성공률</div>
+        </div>
+        <div class="text-center p-3 bg-violet-50 rounded border border-violet-200">
+          <div class="sans text-xs text-violet-600 mb-1">PandaProbe 에이전트</div>
+          <div id="score-probe" class="text-2xl font-bold text-violet-700">—</div>
+          <div class="sans text-xs text-violet-400 mt-1">pass⁴ 성공률</div>
+        </div>
+      </div>
+      <p id="result-note" class="text-stone-600 text-sm mt-3 leading-relaxed"></p>
+    </div>
+
+    <div class="flex gap-3 flex-wrap">
+      <button onclick="runSimulation()" id="btn-run" class="sans text-sm font-semibold px-5 py-2.5 rounded bg-violet-600 text-white hover:bg-violet-700">▶ 시뮬레이션 실행</button>
+      <button onclick="resetDemo()" class="sans text-sm font-medium px-5 py-2.5 rounded border border-stone-300 text-stone-600 hover:bg-stone-50">↺ 초기화</button>
+    </div>
+  </div>
+</section>
+
+<!-- Pipeline Diagram -->
+<section class="max-w-3xl mx-auto px-5 py-10">
+  <h2 class="text-xl font-bold text-stone-800 mb-5">PandaProbe 아키텍처</h2>
+  <div class="border border-stone-200 rounded-lg bg-white p-6">
+    <svg viewBox="0 0 680 180" class="w-full" aria-label="PandaProbe 순환 아키텍처 다이어그램">
+      <!-- Boxes -->
+      <rect x="10" y="60" width="110" height="60" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+      <text x="65" y="86" text-anchor="middle" font-family="Pretendard,Inter,sans-serif" font-size="11" font-weight="600" fill="#5b21b6">에이전트 실행</text>
+      <text x="65" y="102" text-anchor="middle" font-family="Pretendard,Inter,sans-serif" font-size="10" fill="#7c3aed">Trace + Log</text>
+
+      <rect x="160" y="60" width="110" height="60" rx="8" fill="#fff7ed" stroke="#d97706" stroke-width="1.5"/>
+      <text x="215" y="86" text-anchor="middle" font-family="Pretendard,Inter,sans-serif" font-size="11" font-weight="600" fill="#92400e">평가 & 감지</text>
+      <text x="215" y="102" text-anchor="middle" font-family="Pretendard,Inter,sans-serif" font-size="10" fill="#d97706">Evaluation</text>
+
+      <rect x="310" y="60" width="110" height="60" rx="8" fill="#fdf4ff" stroke="#a21caf" stroke-width="1.5"/>
+      <text x="365" y="86" text-anchor="middle" font-family="Pretendard,Inter,sans-serif" font-size="11" font-weight="600" fill="#86198f">반성 & 제안</text>
+      <text x="365" y="102" text-anchor="middle" font-family="Pretendard,Inter,sans-serif" font-size="10" fill="#a21caf">Reflection</text>
+
+      <rect x="460" y="60" width="110" height="60" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+      <text x="515" y="86" text-anchor="middle" font-family="Pretendard,Inter,sans-serif" font-size="11" font-weight="600" fill="#166534">외부 검증</text>
+      <text x="515" y="102" text-anchor="middle" font-family="Pretendard,Inter,sans-serif" font-size="10" fill="#16a34a">Validation</text>
+
+      <!-- Rule Store -->
+      <rect x="590" y="60" width="80" height="60" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,2"/>
+      <text x="630" y="86" text-anchor="middle" font-family="Pretendard,Inter,sans-serif" font-size="10" font-weight="600" fill="#475569">규칙 저장소</text>
+      <text x="630" y="100" text-anchor="middle" font-family="Pretendard,Inter,sans-serif" font-size="9" fill="#64748b">Rule Store</text>
+
+      <!-- Arrows -->
+      <line x1="122" y1="90" x2="158" y2="90" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr)"/>
+      <line x1="272" y1="90" x2="308" y2="90" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr)"/>
+      <line x1="422" y1="90" x2="458" y2="90" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr)"/>
+      <line x1="572" y1="90" x2="588" y2="90" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr)"/>
+      <!-- Feedback loop -->
+      <path d="M630,120 Q630,160 65,160 Q65,122 65,122" fill="none" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arr2)"/>
+      <text x="345" y="175" text-anchor="middle" font-family="Pretendard,Inter,sans-serif" font-size="10" fill="#7c3aed">채택된 규칙 → 다음 실행에 주입</text>
+
+      <defs>
+        <marker id="arr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L6,3 z" fill="#94a3b8"/>
+        </marker>
+        <marker id="arr2" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L6,3 z" fill="#7c3aed"/>
+        </marker>
+      </defs>
+    </svg>
+  </div>
+</section>
+
+<!-- Business Analysis -->
+<section class="bg-white border-t border-stone-200 py-12">
+  <div class="max-w-3xl mx-auto px-5">
+    <h2 class="text-xl font-bold text-stone-800 mb-6">비즈니스 분석</h2>
+    <div class="grid sm:grid-cols-2 gap-5">
+      <div class="border border-stone-200 rounded-lg p-5">
+        <h3 class="sans font-semibold text-stone-700 text-xs uppercase tracking-wide mb-2">Wedge Pitch</h3>
+        <p class="text-stone-700 text-sm leading-relaxed">고위험 산업(의료·금융·국방) AI 에이전트 운영팀의 반복 실패 패턴을 자동 추적·규칙 수정·검증 루프로 해결하는 에이전트 신뢰성 플랫폼. TAM <strong>$12B</strong>.</p>
+      </div>
+      <div class="border border-stone-200 rounded-lg p-5">
+        <h3 class="sans font-semibold text-stone-700 text-xs uppercase tracking-wide mb-2">타겟 고객</h3>
+        <p class="text-stone-700 text-sm leading-relaxed">엔터프라이즈 AI 팀 리더 — 금융사 퀀트 부서, 병원 임상 AI 팀, 국방 자동화 시스템 PM. 에이전트 오류 1건당 수백만 달러 손실 리스크를 안고 있는 조직.</p>
+      </div>
+      <div class="border border-stone-200 rounded-lg p-5">
+        <h3 class="sans font-semibold text-stone-700 text-xs uppercase tracking-wide mb-2">경쟁사</h3>
+        <ul class="text-stone-700 text-sm space-y-1">
+          <li>• <strong>LangSmith</strong> (LangChain) — 추적·평가, 자동 규칙 수정 없음</li>
+          <li>• <strong>Arize AI</strong> — ML 모니터링, 에이전트 반성 루프 없음</li>
+          <li>• <strong>Weights & Biases Weave</strong> — 실험 추적, 규칙 검증 미지원</li>
+        </ul>
+      </div>
+      <div class="border border-stone-200 rounded-lg p-5">
+        <h3 class="sans font-semibold text-stone-700 text-xs uppercase tracking-wide mb-2">유니콘 시나리오</h3>
+        <p class="text-stone-700 text-sm leading-relaxed">고위험 산업 에이전트 모니터링 표준으로 자리잡아 Fortune 500 기업 500곳에 연 $200K+ 계약 체결 → 에이전트 오케스트레이션 플랫폼 API 통합으로 확장 → <strong>5년 내 $1B ARR</strong>.</p>
+      </div>
+    </div>
+    <div class="mt-5 border border-pink-200 rounded-lg p-4 bg-pink-50">
+      <p class="sans text-xs font-semibold text-pink-600 mb-1">Flux 시너지 ✦</p>
+      <p class="text-stone-700 text-sm">PandaProbe의 자동화된 에이전트 평가·규칙 개선 루프는 Flux 에이전트 빌더와 직접 통합 가능. 주간 최고점 선정작 (22/30).</p>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="border-t border-stone-200 py-8">
+  <div class="max-w-3xl mx-auto px-5 flex flex-col sm:flex-row justify-between items-center gap-3">
+    <p class="sans text-sm text-stone-500">Built with <a href="https://flux.ai.kr" class="text-violet-600 hover:underline font-semibold" target="_blank" rel="noopener">Flux Agent</a></p>
+    <a href="https://arxiv.org/abs/2612.05227v1" class="sans text-sm text-stone-500 hover:text-violet-600" target="_blank" rel="noopener">논문 원문 →</a>
+  </div>
+</footer>
+
+<script>
+const scenarios = [
+  {
+    name: "의료 진단 AI",
+    fail: "환자 증상 데이터 누락 시 약물 상호작용 확인 단계를 건너뜀 → 오처방 위험",
+    rule_title: "규칙 제안 #001: 필수 데이터 확인 강제화",
+    rule: "증상 데이터 완전성 < 100% 일 때 약물 처방 단계 진행 전 반드시 임상 의사에게 에스컬레이션하고 추가 데이터 수집을 완료할 것.",
+    base: "7.9%", probe: "21.1%",
+    note: "규칙 적용 후 필수 데이터 누락 오류가 현저히 감소. τ²-bench 패턴과 일치하는 개선 폭.",
+    logs: [
+      { t: 300, c: "text-stone-400", m: "[TRACE] 세션 #4821 시작 — 환자 ID: PT-9034" },
+      { t: 700, c: "text-stone-400", m: "[TOOL]  retrieve_patient_data() → 증상 데이터 73% 완성" },
+      { t: 1200, c: "text-amber-400", m: "[WARN]  데이터 불완전 상태로 약물 처방 단계 진입 시도" },
+      { t: 1800, c: "text-red-400", m: "[FAIL]  평가자: 약물 상호작용 미확인 — 오류 플래그 발생" },
+      { t: 2500, c: "text-violet-400", m: "[REFLECT] 에이전트가 실패 증거 수신 → 행동 시퀀스 분석 중..." },
+      { t: 3200, c: "text-pink-400", m: "[PROPOSE] 규칙 초안 생성 완료 — 외부 검증 대기" }
+    ]
+  },
+  {
+    name: "금융 거래 AI",
+    fail: "변동성 급등 구간에서 손절 로직 무시하고 추가 매수 → 비정상 손실 발생",
+    rule_title: "규칙 제안 #001: 변동성 임계 초과 시 거래 중단",
+    rule: "VIX 지수 25 초과 또는 종목 일중 변동성 3σ 이상일 때 신규 포지션 진입을 자동 차단하고 리스크 관리자 승인을 필수로 요구할 것.",
+    base: "12.4%", probe: "31.7%",
+    note: "변동성 조건 규칙 적용 후 고위험 구간 비정상 거래 급감. pass⁴ 2.6배 개선.",
+    logs: [
+      { t: 300, c: "text-stone-400", m: "[TRACE] 세션 #2211 시작 — 종목: NVDA, 포지션: 롱" },
+      { t: 700, c: "text-stone-400", m: "[TOOL]  get_market_data() → VIX 28.4, 변동성 4.1σ" },
+      { t: 1200, c: "text-amber-400", m: "[WARN]  손절선 -3.2% 도달 — 추가 매수 명령 발행됨" },
+      { t: 1800, c: "text-red-400", m: "[FAIL]  평가자: 리스크 한도 초과 — 오류 플래그 발생" },
+      { t: 2500, c: "text-violet-400", m: "[REFLECT] 에이전트가 거래 로그 재분석 → 변동성 패턴 식별" },
+      { t: 3200, c: "text-pink-400", m: "[PROPOSE] 변동성 임계 규칙 초안 완료 — 검증 대기" }
+    ]
+  },
+  {
+    name: "고객 서비스 챗봇",
+    fail: "환불 정책 문의에서 최신 약관 미확인 후 잘못된 기한 안내 → 고객 불만 급증",
+    rule_title: "규칙 제안 #001: 정책 답변 전 최신 문서 확인 강제",
+    rule: "환불·보증·약관 관련 질의 응답 전 반드시 policy_store에서 최신 버전(updated_at ≥ 현재일-7d)을 조회하고, 버전 미확인 시 답변을 보류할 것.",
+    base: "18.3%", probe: "39.6%",
+    note: "정책 문서 버전 확인 규칙 적용 후 오안내 비율이 절반 이하로 감소. 첫 시도 성공률 개선.",
+    logs: [
+      { t: 300, c: "text-stone-400", m: "[TRACE] 세션 #8812 시작 — 채널: 웹챗, 의도: 환불문의" },
+      { t: 700, c: "text-stone-400", m: "[TOOL]  search_faq('환불 기한') → 캐시된 2024-01 버전 반환" },
+      { t: 1200, c: "text-amber-400", m: "[WARN]  30일 환불 기한 안내 (실제 현행: 14일)" },
+      { t: 1800, c: "text-red-400", m: "[FAIL]  평가자: 정책 불일치 오류 — 오류 플래그 발생" },
+      { t: 2500, c: "text-violet-400", m: "[REFLECT] 에이전트가 FAQ 조회 경로 재추적 → 버전 문제 발견" },
+      { t: 3200, c: "text-pink-400", m: "[PROPOSE] 버전 확인 강제 규칙 초안 완료 — 검증 대기" }
+    ]
+  }
+];
+
+let currentScenario = 0;
+let simRunning = false;
+let timers = [];
+
+function setScenario(idx) {
+  currentScenario = idx;
+  [0,1,2].forEach(i => {
+    const b = document.getElementById(`btn-s${i}`);
+    if (i === idx) { b.className = 'sans text-xs px-3 py-1.5 rounded-full border border-violet-500 bg-violet-600 text-white font-medium'; }
+    else { b.className = 'sans text-xs px-3 py-1.5 rounded-full border border-stone-300 text-stone-600 font-medium hover:border-violet-400'; }
+  });
+  resetDemo();
+}
+
+function resetDemo() {
+  timers.forEach(clearTimeout); timers = [];
+  simRunning = false;
+  document.getElementById('log-box').innerHTML = '<p class="log-line text-stone-500">시뮬레이션을 시작하려면 아래 버튼을 누르세요...</p>';
+  document.getElementById('rule-box').classList.add('hidden');
+  document.getElementById('result-box').classList.add('hidden');
+  document.getElementById('btn-run').disabled = false;
+  [1,2,3,4].forEach(i => {
+    const el = document.getElementById(`step${i}`);
+    el.className = 'border border-stone-200 rounded-lg p-3 bg-stone-50 rule-card';
+    el.querySelector('.sans').className = `sans text-xs font-semibold ${i===1?'text-stone-700':'text-stone-500'}`;
+  });
+}
+
+function activateStep(n) {
+  for(let i=1;i<=4;i++){
+    const el = document.getElementById(`step${i}`);
+    if(i<=n){ el.classList.add('step-active'); el.querySelector('.sans').classList.replace('text-stone-500','text-stone-800'); }
+  }
+}
+
+function appendLog(msg, cls) {
+  const box = document.getElementById('log-box');
+  const line = document.createElement('p');
+  line.className = `log-line ${cls} fade-in`;
+  line.textContent = msg;
+  if(box.querySelector('.text-stone-500')?.textContent?.includes('시뮬레이션')) box.innerHTML='';
+  box.appendChild(line);
+  box.scrollTop = box.scrollHeight;
+}
+
+function runSimulation() {
+  if(simRunning) return;
+  simRunning = true;
+  resetDemo();
+  document.getElementById('btn-run').disabled = true;
+  const sc = scenarios[currentScenario];
+  activateStep(1);
+
+  sc.logs.forEach((l, i) => {
+    const t = timers.push(setTimeout(() => {
+      appendLog(l.m, l.c);
+      if(i === 1) activateStep(2);
+      if(i === 3) activateStep(3);
+      if(i === 5) {
+        activateStep(4);
+        timers.push(setTimeout(() => showRule(sc), 400));
+      }
+    }, l.t));
+  });
+}
+
+function showRule(sc) {
+  const box = document.getElementById('rule-box');
+  document.getElementById('rule-title').textContent = sc.rule_title;
+  document.getElementById('rule-content').textContent = sc.rule;
+  box.className = 'border rounded-lg p-5 mb-5 rule-card rule-pending fade-in';
+  box.classList.remove('hidden');
+  document.getElementById('rule-status-badge').textContent = '검증 대기';
+  document.getElementById('btn-accept').disabled = false;
+  document.getElementById('btn-reject').disabled = false;
+}
+
+function validateRule(accepted) {
+  const sc = scenarios[currentScenario];
+  const box = document.getElementById('rule-box');
+  const badge = document.getElementById('rule-status-badge');
+  document.getElementById('btn-accept').disabled = true;
+  document.getElementById('btn-reject').disabled = true;
+
+  if(accepted) {
+    box.className = 'border rounded-lg p-5 mb-5 rule-card rule-accepted fade-in';
+    badge.textContent = '✓ 검증 통과 — 채택됨';
+    badge.className = 'sans text-xs font-semibold px-2 py-0.5 rounded-full bg-green-100 text-green-700 border border-green-300';
+    appendLog('[VALIDATE] 외부 검증 완료 → 규칙 채택 및 Rule Store 저장', 'text-green-400');
+    appendLog('[INJECT]  다음 실행 세션에 규칙 주입 예약 완료', 'text-green-400');
+    showResult(sc);
+  } else {
+    box.className = 'border rounded-lg p-5 mb-5 rule-card rule-rejected fade-in';
+    badge.textContent = '✗ 검증 실패 — 기각됨';
+    badge.className = 'sans text-xs font-semibold px-2 py-0.5 rounded-full bg-red-100 text-red-700 border border-red-300';
+    appendLog('[VALIDATE] 검증 실패 → 규칙 기각 (기존 운영 규칙 유지)', 'text-red-400');
+    appendLog('[INFO]    추가 실패 사례 수집 후 재제안 가능', 'text-stone-500');
+    document.getElementById('btn-run').disabled = false;
+    simRunning = false;
+  }
+}
+
+function showResult(sc) {
+  const box = document.getElementById('result-box');
+  box.className = 'border border-violet-200 rounded-lg p-5 mb-5 bg-violet-50 fade-in';
+  box.classList.remove('hidden');
+  document.getElementById('score-base').textContent = sc.base;
+  document.getElementById('score-probe').textContent = sc.probe;
+  document.getElementById('result-note').textContent = sc.note;
+  document.getElementById('btn-run').disabled = false;
+  simRunning = false;
+}
+</script>
+</body>
+</html>
